@@ -35,7 +35,7 @@ The model tags as Later the elements the first slice does not build or use: the 
 - Iceberg metadata is projected after the first slice, and the manifest projection follows it too ([D42]({workspace}/decisions/Platform#42), [D76]({workspace}/decisions/Platform#76), [D89]({workspace}/decisions/Platform#89), [DE 3.1](04-capabilities-de.md)).
 - In the first slice, workflows use run rules with conditions; map, loops, carried state, switch and branch joins follow it ([D46]({workspace}/decisions/Platform#46), [D89]({workspace}/decisions/Platform#89)).
 - In the first slice, a failed read check fails the read; holding and reporting and proceeding follow it, and a dataset that declares them is refused ([D81]({workspace}/decisions/Platform#81), [D89]({workspace}/decisions/Platform#89)).
-- In the first slice, the palette holds the built-in node types its workflows need ([D27]({workspace}/decisions/Platform#27), [D89]({workspace}/decisions/Platform#89)).
+- In the first slice, the palette holds the thirteen built-in node types its three example workflows need ([D27]({workspace}/decisions/Platform#27), [D89]({workspace}/decisions/Platform#89), [D100]({workspace}/decisions/Platform#100)).
 - In the first slice, each setting of a pool takes one value, its default where the record gives one ([D84]({workspace}/decisions/Platform#84), [D86]({workspace}/decisions/Platform#86), [D89]({workspace}/decisions/Platform#89)).
 - Family extension points are internal in the first release ([D17]({workspace}/decisions/Platform#17), [S12](07-open-items.md#7.12)).
 - Asset-based reconciliation works within a single project in the first release ([D24]({workspace}/decisions/Platform#24)).
