@@ -1,6 +1,6 @@
-// Source probe: a run's external inputs fixed at run start by a probe unit in the data plane (D49).
+// Source probe: a run's external inputs fixed at run start by a probe unit in the data plane (D49, D101).
 
-dynamic platform.controlPlane "dynamic-source-probe" "A run's external inputs fixed at run start by a probe unit in the data plane, which returns versions or positions, and contracts from a quick look at new and changed files." {
+dynamic platform.controlPlane "dynamic-source-probe" "A run's external inputs fixed at run start by a probe unit in the data plane, which returns versions or positions, and the contracts a quick look at new and changed files observes, to be compared with the sources' declared contracts." {
     platform.controlPlane.runDriver -> platform.controlPlane.probeScheduling "Requests probes for the external inputs"
     platform.controlPlane.probeScheduling -> platform.database "Batches them per pool"
     platform.controlPlane.probeScheduling -> platform.controlPlane.dispatcher "Hands over the batch"

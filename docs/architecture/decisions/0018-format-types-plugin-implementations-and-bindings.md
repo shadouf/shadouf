@@ -31,7 +31,7 @@ A data format is a **type** defined once, by the platform or by a third party th
 - **Conformance.** A plugin must pass the type's conformance suite to claim the type. The suite bounds how far implementations may disagree about validity and equivalence; they may still differ in performance, preview quality and additional statistics.
 - **Upgrades.** Upgrading a binding to a newer plugin version is explicit but inexpensive: a bulk action revalidates the selected datasets and reports any whose outcome would change before the switch is committed.
 - **Later.** Taking presentation capabilities (preview, profile) from a different implementation than the semantic ones (contract, validation, comparison, hashing) is excluded from the first release.
-- **Probes.** A connector may implement `probe` and `discover` ([D49](0049-source-probes.md), [D70](0070-connectors-and-storage-kinds.md)), and a source's contract is read by its implementation's `describe` ([D96](0096-describing-data-and-observing-contracts.md)).
+- **Probes.** A connector may implement `probe` and `discover` ([D49](0049-source-probes.md), [D70](0070-connectors-and-storage-kinds.md)), and the contract a source's data holds is observed by its implementation's `describe` ([D96](0096-describing-data-and-observing-contracts.md), [D101](0101-declared-contracts.md)).
 
 ## Follow-ups
 

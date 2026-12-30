@@ -62,13 +62,13 @@ Terms used throughout that are not given their own entry in the key terms below.
 | Leader epoch | A number incremented at every change of leader; every leader-only write checks it, so a deposed leader cannot act ([D47]({workspace}/decisions/Platform#47)). |
 | Held attempt | An attempt whose commit awaits a quality-gate release or an approval; its staged outputs stay durable and the control plane completes the commit later ([D48]({workspace}/decisions/Platform#48)). |
 | Hoisting | Moving a node that depends on neither the map item, the loop index nor carried state out of its frame, so that it runs once ([D47]({workspace}/decisions/Platform#47)). |
-| Sandbox | A workspace for full-scale development runs: datasets it writes are committed on its own line, visible only to runs in it, while everything else is read from production ([D50]({workspace}/decisions/Platform#50)). |
+| Sandbox | A workspace for development runs that commit at full scale: datasets it writes are committed on its own line, visible only to runs in it, while everything else is read from production ([D50]({workspace}/decisions/Platform#50)). |
 | Line | The sequence of heads, versions and partition versions a dataset has in production or in one sandbox; a sandbox line shares unwritten partitions with production by reference ([D50]({workspace}/decisions/Platform#50)). |
-| Sample run and full-scale development run | The two kinds of development run: one on a sample of its inputs, writing only run-scoped artifacts, the other on full inputs, committing to a sandbox. A preview is a canvas action that starts a sample run of one node ([D50]({workspace}/decisions/Platform#50)). |
-| Selection boundary | The edges where unselected nodes feed the nodes a run is asked to execute; unchanged upstream outputs are read there and, in a sample run, sampled there ([D50]({workspace}/decisions/Platform#50)). |
+| Development run | A run of a draft, of a committed version that is not deployed or of a deployed version in development mode, executed as a production run is, on the partitions a production run of its interval would read or on a sample of them; it writes run-scoped artifacts or, on full inputs, commits to a sandbox. A preview is a canvas action that starts a development run of one node ([D50]({workspace}/decisions/Platform#50), [D105]({workspace}/decisions/Platform#105)). |
+| Selection boundary | The edges where unselected nodes feed the nodes a run is asked to execute; unchanged upstream outputs are read there and, in a run on a sample, sampled there ([D50]({workspace}/decisions/Platform#50)). |
 | Referential subsetting | Sampling one driving input by a hash of its key and keeping, in every input joined to it, only the rows whose join key matches, so that joins on the sample keep their matches ([D50]({workspace}/decisions/Platform#50)). |
-| Session unit | A warm container for one author, project, image and pool that runs successive interactive sample runs, each unit in a fresh process ([D50]({workspace}/decisions/Platform#50)). |
-| Derivation unit | A unit, run through the agent in a node type's own image, that builds the plans of plan nodes on inputs holding no data, without credentials or network, and returns their output contracts and compiled plans ([D57]({workspace}/decisions/Platform#57)). |
+| Session unit | A warm container for one author, project, image and pool that runs successive development runs started from the canvas, each unit in a fresh process ([D50]({workspace}/decisions/Platform#50), [D105]({workspace}/decisions/Platform#105)). |
+| Derivation unit | A unit, run through the agent in a node type's own image, that builds the plans of plan nodes on inputs holding no data, without credentials or network, and returns their output contracts, judged against the declared contracts of the datasets they are bound to ([D101]({workspace}/decisions/Platform#101)), and compiled plans ([D57]({workspace}/decisions/Platform#57)). |
 
 ### Key terms
 
@@ -88,6 +88,7 @@ The IR is **the single source of truth**. The canvas, the git-committed text for
 - Resolved parameters and declared environment
 - Inputs, outputs, edges, control-flow constructs
 - Declared randomness and external side effects
+- Contracts stated for outputs, with their conversion rules ([D102]({workspace}/decisions/Platform#102))
 
 **Operational fields — how and where it runs**
 
@@ -96,7 +97,7 @@ The IR is **the single source of truth**. The canvas, the git-committed text for
 - Labels, descriptions, log level
 - Canvas layout, kept as metadata beside the IR, not in it
 
-Only semantic fields feed cache keys and reproducibility checks ([D8]({workspace}/decisions/Platform#8)), so changing memory or moving a node on the canvas never invalidates a result.
+Only semantic fields feed reproducibility checks, and cache keys add to them only the contracts a node's inputs and bound outputs take from datasets' declarations, with the bound outputs' conversion rules ([D8]({workspace}/decisions/Platform#8), [D103]({workspace}/decisions/Platform#103)), so changing memory or moving a node on the canvas never invalidates a result.
 
 #### Workflow structure
 
@@ -119,7 +120,7 @@ One operation on the canvas, with typed inputs, typed outputs and parameters —
 
 ##### Execution unit — *what the orchestrator dispatches*
 
-The smallest thing the orchestrator **schedules, retries, caches and records provenance for**. One or more nodes compiled into a single job that reads its inputs from storage, runs its nodes in one container, writes its outputs to storage and exits; a sample run started from the canvas may instead run it as a fresh process in a warm session container ([D50]({workspace}/decisions/Platform#50)). Inside the unit, nodes are grouped into **engine segments** — consecutive nodes on one engine, such as a DuckDB query, a Polars lazy plan or a Python block — which hand data to each other in memory as Arrow ([D32]({workspace}/decisions/Platform#32)).
+The smallest thing the orchestrator **schedules, retries, caches and records provenance for**. One or more nodes compiled into a single job that reads its inputs from storage, runs its nodes in one container, writes its outputs to storage and exits; a development run started from the canvas may instead run it as a fresh process in a warm session container ([D50]({workspace}/decisions/Platform#50)). Inside the unit, nodes are grouped into **engine segments** — consecutive nodes on one engine, such as a DuckDB query, a Polars lazy plan or a Python block — which hand data to each other in memory as Arrow ([D32]({workspace}/decisions/Platform#32)).
 
 - **One container, one image.** The engine belongs to each segment, not to the unit.
 - **One resource request.** CPU, memory and GPU on one backend.
@@ -163,7 +164,7 @@ Grouping adjacent nodes into one execution unit so they run in one container and
 - Per-node caching and retries: a change or failure reruns the whole unit
 - Full intermediates: replaced by per-node statistics, traced row samples and fitted parameters
 - Any intermediate can be regenerated on demand from the unit's stored inputs
-- Development runs choose their fusion mode, automatic or unfused, and how many intermediates to keep ([CORE 6.6](03-capabilities-core.md), [D50]({workspace}/decisions/Platform#50))
+- Inspection serves every run, development runs included, which fuse as production runs do ([CORE 6.6](03-capabilities-core.md), [D105]({workspace}/decisions/Platform#105))
 
 #### Caching
 
@@ -175,7 +176,7 @@ Before running an execution unit, the platform computes a **cache key** from eve
 >
 > Keys travel along the edges. Editing **B** changes key(B), which is part of key(C), which is part of key(F), so all three rerun. **A** and **E** never involved B, so their keys, and their cached outputs, are unchanged. All of this is known before the run starts.
 
-- **Cache key.** A hash of a node's semantic IR fields — code, image digest, node version, resolved parameters, declared environment — plus the keys of the nodes feeding it, so the key of a stored output depends only on the subgraph that produces it, not on how nodes are grouped into units ([D8]({workspace}/decisions/Platform#8)). Keys of intermediates inside a unit are computed but never stored or looked up. Operational fields such as resources, backend, labels and canvas layout are excluded, so changing memory or moving a node never invalidates a result.
+- **Cache key.** A hash of a node's semantic IR fields — code, image digest, node version, resolved parameters, declared environment — plus the keys of the nodes feeding it and the hashes of the contracts of its inputs and outputs, with its outputs' conversion rules ([D103]({workspace}/decisions/Platform#103)), so the key of a stored output depends only on the subgraph that produces it, not on how nodes are grouped into units ([D8]({workspace}/decisions/Platform#8)). Keys of intermediates inside a unit are computed but never stored or looked up. Operational fields such as resources, backend, labels and canvas layout are excluded, so changing memory or moving a node never invalidates a result.
 - **Input-addressed.** Input identity is the upstream *key*. Stable, cheap, and what will rerun is shown before the run starts, as in the diagram above, as expected reuse that the lookup made when each task run is created confirms ([D47]({workspace}/decisions/Platform#47)).
 - **Content-addressed.** Input identity is a hash of the upstream *output*. Allows early cutoff, but needs stable output hashing and decides the plan as the run proceeds. Used together with input-addressed keys ([D8]({workspace}/decisions/Platform#8)).
 - **Canonicalizer.** Normalizes an output — sorts rows, strips file metadata — so it can be hashed exactly for content addressing. No tolerance; distinct from a comparator.

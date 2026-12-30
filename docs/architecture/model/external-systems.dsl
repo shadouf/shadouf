@@ -100,7 +100,7 @@ customerObservability = softwareSystem "Customer observability stack" "The custo
 
 notificationChannels = softwareSystem "Notification channels" "Email, chat and webhooks that receive alerts." "External"
 
-ciSystem = softwareSystem "CI system" "Continuous integration that starts sample and development runs as a service account." "External" {
+ciSystem = softwareSystem "CI system" "Continuous integration that starts development runs as a service account." "External" {
     properties {
         "decisions" "D45, D50"
     }
