@@ -1,8 +1,8 @@
-// Sample run: a preview from the canvas, its sample built once and the node run in the author's session (D50).
+// Preview: a development run of one node on a sample, its sample built once and the node run in the author's session (D50, D105).
 
-dynamic platform "dynamic-sample-run" "A preview from the canvas: a sample run of the node being edited, its sample built at the selection boundary and the node run in the author's session." {
+dynamic platform "dynamic-sample-run" "A preview from the canvas: a development run of the node being edited on a sample, its sample built at the selection boundary and the node run in the author's session." {
     workflowAuthor -> platform.webApp "Previews the node being edited"
-    platform.webApp -> platform.controlPlane "Starts a sample run of the node from a snapshot of the draft"
+    platform.webApp -> platform.controlPlane "Starts a development run of the node on a sample, from a snapshot of the draft"
     platform.controlPlane -> platform.database "Records the run, its selection sampled at the boundary and its reads bounded by the author's clearance"
     platform.agent -> platform.controlPlane "Holds a long-poll for work"
     platform.controlPlane -> platform.agent "Offers the sample-building attempt, in the interactive class"

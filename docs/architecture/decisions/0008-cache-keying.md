@@ -10,6 +10,7 @@ Accepted
 Amended by [47. Control-plane structure](0047-control-plane-structure.md)
 Amended by [71. Storage layout and file checksums](0071-storage-layout-and-file-checksums.md)
 Amended by [81. File revisions and read checks](0081-file-revisions-and-read-checks.md)
+Amended by [103. Changing a dataset's contract](0103-changing-a-datasets-contract.md)
 
 ## Context
 
@@ -19,7 +20,7 @@ Amended by [81. File revisions and read checks](0081-file-revisions-and-read-che
 
 ## Decision
 
-Hybrid. Every node gets an **input-addressed** key, built from its own semantic fields plus the keys of the nodes feeding it, so what is expected to rerun is known before the run starts ([D47](0047-control-plane-structure.md)). Artifacts small enough to hash cheaply also get a canonical **content hash** when written; where every stored input a node depends on carries one, it gets a second, content-addressed key. Only outputs stored at unit boundaries are looked up and stored under their keys: a unit is skipped if every one of its stored outputs is found under either key, and on a miss its outputs are stored under both.
+Hybrid. Every node gets an **input-addressed** key, built from its own semantic fields plus the keys of the nodes feeding it and the contracts of its inputs and outputs, with its outputs' conversion rules ([D103](0103-changing-a-datasets-contract.md)), so what is expected to rerun is known before the run starts ([D47](0047-control-plane-structure.md)). Artifacts small enough to hash cheaply also get a canonical **content hash** when written; where every stored input a node depends on carries one, it gets a second, content-addressed key, which includes the same contracts. Only outputs stored at unit boundaries are looked up and stored under their keys: a unit is skipped if every one of its stored outputs is found under either key, and on a miss its outputs are stored under both.
 
 - **Node-level chaining.** Keys of intermediates inside a unit are computed at plan time and discarded, never stored or looked up, so fusion's savings are unaffected, and the key of a stored output does not change when automatic fusion regroups nodes ([D33](0033-automatic-fusion.md)).
 - **Follows.** Early cutoff where it is cheap: an upstream unit that reran but produced identical output no longer forces expensive downstream work to repeat.

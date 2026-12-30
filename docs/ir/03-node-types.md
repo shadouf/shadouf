@@ -81,7 +81,7 @@ A node type states what its implementation can run on, never where it runs; the 
 `inputs` and `outputs` map port names, which are identifiers, to ports. A port's `type` is a format type, such as `tabular`.
 
 - An input MAY be `optional`, and MAY accept `many` edges, which reach it in the order they are written.
-- An output declares no mode. The origin of its contract follows from the node: derived for plan nodes, stated where a contract is stated for the output before the run, and observed otherwise, known once the node runs ([D41](../architecture/decisions/0041-ir-text-form-round-trip-and-structure.md), [D78](../architecture/decisions/0078-contract-origin-of-node-outputs.md)).
+- An output declares no mode and no contract, only its format type. The origin of its contract follows from the node: derived for plan nodes, and stated per use for the data outputs of every other node, on the workflow's node or in the declaration of the dataset the output is bound to ([D41](../architecture/decisions/0041-ir-text-form-round-trip-and-structure.md), [D78](../architecture/decisions/0078-contract-origin-of-node-outputs.md), [D102](../architecture/decisions/0102-stated-contracts-of-node-outputs.md)).
 
 The derived output contracts of plan nodes are computed when their plans are built, as described above.
 
@@ -161,9 +161,9 @@ Every node type states its memory class, named by what grows with its data: `fix
 
 ## Code nodes
 
-A code node runs a file under `code/` written in one of the languages and following an interface of that language: for Python, the interface described below under Python code ([D63](../architecture/decisions/0063-python-node-sdk.md)). A reader derives the node's contract, its inputs, outputs, value outputs and parameter schemas, and whether it is a plan, from the file's signature and annotations by static analysis, without executing it. A workflow therefore gives a code node only its file, its wiring and its parameter values. Annotations MUST be literal and map onto the parameter profile.
+A code node runs a file under `code/` written in one of the languages and following an interface of that language: for Python, the interface described below under Python code ([D63](../architecture/decisions/0063-python-node-sdk.md)). A reader derives the node's contract, its inputs, outputs, value outputs and parameter schemas, and whether it is a plan, from the file's signature and annotations by static analysis, without executing it. A workflow therefore gives a code node only its file, its wiring, its parameter values and the contracts of its eager data outputs bound to no dataset ([D102](../architecture/decisions/0102-stated-contracts-of-node-outputs.md)). Annotations MUST be literal and map onto the parameter profile.
 
-A `command` code node declares its contract in the workflow, and that declaration is its interface, since a command has no signature to analyze.
+A `command` code node declares its interface in the workflow, since a command has no signature to analyze.
 
 ## Python code
 

@@ -5,7 +5,7 @@
     },
     {
       "status": "COMMIT_STATUS_REFUSED",
-      "reason": "contract does not match the derived contract"
+      "reason": "contract does not match the output's contract"
     }
   ]
 }

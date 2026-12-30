@@ -64,7 +64,7 @@ A dataset is an aggregate with its own identity and lifecycle. The distinction f
 > **Figure 1.** **Anatomy.** The dataset carries identity, contract and policy that outlive any run. Each version is one materialization, and a version is either **managed** (bytes in the platform's artifact store) or **external** (a reference to data the platform does not own). Both are the same kind of object; only the pointer differs.
 
 - **Identity.** A stable name, owner, description and tags that survive the deletion of any pipeline that writes to it.
-- **Contract.** What the dataset's data is, stated under its format type's contract schema: for tables, columns and their types. A contract is observed or declared by the owner; changes are classified and reported, and only a declared contract is enforced ([D72]({workspace}/decisions/Platform#72)).
+- **Contract.** What the dataset's data is, stated under its format type's contract schema: for tables, columns and their types. Every dataset's contract is declared by its owner, proposed by a look at its data, derived by a plan or stated for an eager output; changes are classified and reported, and the contract is enforced ([D72]({workspace}/decisions/Platform#72), [D101]({workspace}/decisions/Platform#101)).
 - **Versions.** An ordered sequence of materializations. Each records its producing run, the input positions consumed, its statistics and its state.
 - **Partitions.** Addressable subdivisions of a version, each with independent state, lineage and rerun.
 - **Materialization policy.** Managed (written, versioned and retained by the platform, on its storage or the customer's, [D4]({workspace}/decisions/Platform#4)) or external (a reference to a warehouse table or bucket the platform does not own).
@@ -79,12 +79,12 @@ Publication is the moment an artifact becomes part of a dataset's history. It is
 
 - **Declared binding.** The normal case. An output port is bound to a dataset in the node configuration and in the text definition. Each run publishes a new version of the partitions it wrote.
 - **Gated publication.** For sensitive or heavily consumed datasets, a version becomes current only after a passing quality gate or an approval, using the same externally resumed execution state as an approval step.
-- **Manual promotion.** An artifact from an exploratory run is promoted into a dataset after the fact, which is how a useful one-off becomes a maintained asset.
+- **Manual promotion.** An artifact a production run wrote is promoted into a dataset after the fact, which is how a useful one-off becomes a maintained asset; outputs of development runs are not promoted ([D105]({workspace}/decisions/Platform#105)).
 - **Unbound outputs.** Everything else remains an artifact bound to no dataset: recorded for the units that read it and for inspection, kept as its origin's retention says, and never a dependency for another pipeline ([D73]({workspace}/decisions/Platform#73)).
 
 > *Diagram: A task run produces an artifact, which is validated against the dataset's declared contract and either becomes a new version or is refused.*
 >
-> **Figure 2.** **Publication.** An artifact is an output kept as its origin's retention says; a dataset version is a published asset. Publication validates the artifact against the dataset's declared contract, if it has one, assigns the next version, records lineage and notifies consumers. An output that breaks a declared contract fails the producer rather than corrupting the consumer.
+> **Figure 2.** **Publication.** An artifact is an output kept as its origin's retention says; a dataset version is a published asset. Publication validates the artifact against the dataset's declared contract, assigns the next version, records lineage and notifies consumers. An output that breaks a declared contract fails the producer rather than corrupting the consumer.
 
 #### 3 · Versions and partitions
 
@@ -104,10 +104,9 @@ State lives at the partition level. This is what separates a dataset model from 
 
 #### 4 · Contract and expectation
 
-Both the contract and the freshness expectation are declared by the dataset owner, with observation used to avoid imposing ceremony on exploratory work.
+Both the contract and the freshness expectation are declared by the dataset owner; a look at the data or a plan's derivation proposes the contract wherever one can, so that declaring it seldom means writing it from nothing.
 
-- **Observed contract.** Default for a new dataset. The contract is recorded as observed, offered for review when the dataset is registered or first published, and each change is recorded, classified and reported, with the plans that read it built again ([D72]({workspace}/decisions/Platform#72)).
-- **Declared contract.** Stated by the owner, normally when another pipeline begins consuming the dataset. Publications are validated against it, and data that no longer matches it holds the runs that read it until the owner reviews the change, or fails them, as the declaration states. The platform enforces no compatibility rule of its own: whether a change is acceptable is the owner's judgment ([D72]({workspace}/decisions/Platform#72)).
+- **Declared contract.** Stated by the owner for every dataset: proposed by a look when a source is registered, a file uploaded or data adopted, derived by a plan node or stated for an eager output ([D101]({workspace}/decisions/Platform#101), [D102]({workspace}/decisions/Platform#102)). Publications are validated against it, and data that no longer matches it holds the runs that read it until the owner reviews the change, or fails them, as the declaration states. The platform enforces no compatibility rule of its own: whether a change is acceptable is the owner's judgment ([D72]({workspace}/decisions/Platform#72)).
 - **Freshness expectation.** An optional declared target and maximum lateness. Where none is declared, a default is derived from the production schedule. Breaches raise alerts and mark the dataset stale in the catalog, independently of whether a scheduled run occurred.
 - **Where it is defined.** In the interface and in the text definition, since dataset declarations round-trip to version control with the rest of the pipeline definition. A change to the contract, classification or retention needs the owner's permission wherever it is made ([D45]({workspace}/decisions/Platform#45)).
 
@@ -144,12 +143,12 @@ Classification, retention and erasure are properties of the asset, so they trave
 One dataset, from declaration to deletion, with the figure that illustrates each stage.
 
 1. **Declaration.** The dataset is registered before any data exists: name, owner, contract, classification, retention and freshness expectation. A pipeline may reference it as an output while it is still empty. *(Fig 1)*
-2. **First materialization.** A run produces an artifact. Publication validates it against the declared contract, if any, assigns version 1 and records which input positions were consumed. *(Fig 2)*
+2. **First materialization.** A run produces an artifact. Publication validates it against the declared contract, assigns version 1 and records which input positions were consumed. *(Fig 2)*
 3. **Incremental updates.** Subsequent runs add or replace partitions. Each publication produces a new snapshot that reuses untouched partition versions; the previous snapshot remains readable and is marked superseded. *(Fig 3, 4, 5)*
 4. **Consumption.** Downstream nodes declare the dataset as an input. Lineage is derived from those declarations, and access is enforced against the dataset rather than a storage path. *(Fig 6)*
 5. **Staleness.** A change to an upstream partition marks the dependent downstream partitions stale. Freshness is evaluated against the dataset's SLA, not against a schedule having run. *(Fig 3)*
 6. **Reconciliation.** A request for the dataset to be current yields a minimal plan: only stale or missing partitions, and only the upstream work they require. *(Fig 7)*
-7. **Contract change.** A change to an observed contract publishes, and is classified and reported to the owner and consumers. An output that breaks a declared contract is refused at publication and reported to the producer, leaving consumers on the last valid version. *(Fig 2)*
+7. **Contract change.** A change to a dataset's contract is deployed through its declaration and classified and reported to the owner and consumers; a change that is not made in place becomes the dataset's current contract once the producer's restatement, or for an upload-fed dataset the next full upload, commits, and the first commit under a changed contract marks downstream partitions stale ([D103]({workspace}/decisions/Platform#103)). An output that breaks the declared contract is refused at publication and reported to the producer, leaving consumers on the last valid version. *(Fig 2)*
 8. **Governance events.** Classification propagates to derived datasets. An erasure request cascades along the same lineage edges, rewriting, rebuilding and flagging as it goes. *(Fig 8)*
 9. **Retention and decay.** Versions expire under the retention policy. Runs whose inputs have expired lose the ability to be re-executed and are reported as Traceable rather than silently unverifiable. *(Fig 5)*
 10. **Deprecation.** The dataset is marked deprecated while consumers migrate, then deleted. Consumer lists make the blast radius explicit before deletion occurs.
@@ -274,7 +273,7 @@ A node type states properties that the platform relies on but cannot derive from
 
 #### 2 · What the SDK's testing module runs
 
-The testing module provides the environment in which a node type is tested ([D79]({workspace}/decisions/Platform#79), [D88]({workspace}/decisions/Platform#88)). It generates datasets from the node type's input contracts, each column drawn from a small set of values for its type with nulls among them, and runs on them:
+The testing module provides the environment in which a node type is tested ([D79]({workspace}/decisions/Platform#79), [D88]({workspace}/decisions/Platform#88)). It generates datasets from the input contracts each test case states, a test being a use of the node type ([D102]({workspace}/decisions/Platform#102)), each column drawn from a small set of values for its type with nulls among them, and runs on them:
 
 - the order check, four runs over shuffles of one dataset compared as multisets, which reports the rows that differ;
 - a note on a node type that returns no rows on every generated dataset;

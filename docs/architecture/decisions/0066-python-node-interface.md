@@ -15,6 +15,7 @@ Amended by [82. Stated memory classes](0082-stated-memory-classes.md)
 Amended by [84. Resource limits and exhaustion](0084-resource-limits-and-exhaustion.md)
 Amended by [92. Names bound under a condition](0092-names-bound-under-a-condition.md)
 Amended by [93. Dates and durations in defaults](0093-dates-and-durations-in-defaults.md)
+Amended by [102. Stated contracts of node outputs](0102-stated-contracts-of-node-outputs.md)
 
 ## Context
 
@@ -29,7 +30,7 @@ The exact form of the Python interface: what the decorator, the markers, the ann
 - **Markers.** Each marker is an immutable object with literal arguments, and stands for one construct of the parameter profile ([D57](0057-node-type-contract.md)): a minimum, a maximum or a pattern; a column or a column selector of the input that its `of` names, which is always stated and names a required input with a single edge; a binding; or a secret. The parameter that supplies a node's grouping key, sort key, seed or side-effect target carries a marker for that role, which a reader accepts only on a parameter of the matching kind, and at most once per function. A parameter's description comes from the function's docstring, written in one documented style, and an optional marker gives its title.
 - **Types.** Strings, integers, numbers, booleans, date-times, durations and dates map onto the parameter profile, `Literal` onto an enumeration of strings or of integers, and the read-only types `Sequence` and `Mapping` onto arrays and maps. A date-time parameter receives an instant in UTC. A default is a literal, in which every duration and date, also inside a list or a mapping, is built from literals; a date-time has no default ([D93](0093-dates-and-durations-in-defaults.md)). Unions, enumeration classes and classes with fixed fields are rejected.
 - **Inputs.** Inputs precede the keyword-only parameters. A plan's inputs all have its plan's table type, and eager code's are `ArrowStream`, read once ([D80](0080-forms-of-node-code.md)). An input with several edges is annotated as a sequence, and is optional when it has a default.
-- **Outputs.** A function returns one table, an output class or nothing. An output class is a frozen dataclass whose fields are tables or `Value[T]`, with `T` in the parameter profile without the platform's formats. Its fields are fixed: none is optional or has a default.
+- **Outputs.** A function returns one table, an output class or nothing. An output class is a frozen dataclass whose fields are tables or `Value[T]`, with `T` in the parameter profile without the platform's formats. Its fields are fixed: none is optional or has a default. A function states the types of its outputs, never their contracts, which each use states ([D102](0102-stated-contracts-of-node-outputs.md)).
 - **Tags.** A node type may carry tags, distinct identifiers that the palette shows and searches. They never affect a node's meaning, and their vocabulary is open.
 - **Names.** A reader resolves names through the module's imports, under any alias, those in the body of `if TYPE_CHECKING:` included, and through type aliases and output classes defined in the same file or in a module within the same root. The root is the directory on Python's import path, the source folder of a plugin package or the code folder of a project, with which a code node runs on its import path; a module's name maps onto a file or a directory under the root as Python maps it, and relative imports resolve as Python resolves them. A name from anywhere else, other than the libraries the interface recognizes, cannot be read and is rejected, and so is a name that the module binds under any other condition ([D92](0092-names-bound-under-a-condition.md)).
 - **Errors.** A reader reports every error in a file, each with its location, the node and parameter or field concerned, a stable code and a message. The reader is tested against a corpus of node files with their expected documents and errors, compared by code and location ([D68](0068-single-reader-of-python-node-code.md)).
@@ -58,6 +59,5 @@ The exact form of the Python interface: what the decorator, the markers, the ann
 ## Follow-ups
 
 - The values that node code receives at run time for bindings, as [D57](0057-node-type-contract.md) settles them for secrets.
-- Stated output contracts of eager nodes, with the dataset declarations (design agenda, [D78](0078-contract-origin-of-node-outputs.md)).
 - Outputs whose number depends on a parameter's value, such as the parts of a split, with split semantics ([DS 2.8]({workspace}/documentation#5)).
 - How node code declares execution modes other than batch, with streaming ([D6](0006-streaming.md), [D12](0012-streaming-readiness.md)); the readers give every node type the mode batch.

@@ -9,6 +9,7 @@ Accepted
 
 Amends [64. Agent protocol](0064-agent-protocol.md)
 Amends [65. Unit specification and agent–unit contract](0065-unit-specification-and-agent-unit-contract.md)
+Amended by [105. One kind of development run](0105-one-kind-of-development-run.md)
 
 ## Context
 
@@ -22,7 +23,7 @@ What an output stored for a later unit or for inspection is, how it is written, 
 - **Implementation.** Intermediates of each format type use an implementation that administrators set for the type, by default the one the platform publishes for it, such as Parquet for tables, with the settings they give it, which each artifact records ([D69](0069-format-types-and-their-implementations.md)). An item form already in that implementation's encoding is stored as it is.
 - **Location.** Intermediates are stored on the storage target of the run's project, under its artifacts without a dataset ([D71](0071-storage-layout-and-file-checksums.md)). A producer and a consumer that cannot reach the same storage are a constraint the planner meets when placing units ([D26](0026-placement-constraints.md)).
 - **Recording.** An intermediate is recorded through a commit of its own, fenced as every commit is ([D15](0015-atomic-publication.md), [D64](0064-agent-protocol.md)), without a dataset version. The dispatcher then hands its manifest to the consuming unit and the cache records it under its node's key ([D8](0008-cache-keying.md)).
-- **Retention.** An intermediate at a boundary fusion chose is kept while a cache entry, a pinned plan or a run in progress refers to it. One at a pinned boundary is kept for as long as the owner's retention of cache entries says. One kept for inspection is kept as its development run's setting says ([D50](0050-development-mode.md)).
+- **Retention.** An intermediate at a boundary fusion chose is kept while a cache entry, a pinned plan or a run in progress refers to it. One at a pinned boundary is kept for as long as the owner's retention of cache entries says. One kept for inspection is kept as its run's retention says ([D50](0050-development-mode.md), [D105](0105-one-kind-of-development-run.md)).
 - **The consuming unit.** To the unit that reads it, an intermediate is an ordinary input, named by its artifact rather than by a dataset version, with its manifest, its contract's hash and its implementation.
 - **Amends.** [D64](0064-agent-protocol.md): a commit unit may also be one artifact bound to no dataset. [D65](0065-unit-specification-and-agent-unit-contract.md): an output may be stored for a later unit, and an input may be an artifact.
 

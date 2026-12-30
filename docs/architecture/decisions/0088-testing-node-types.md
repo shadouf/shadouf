@@ -9,6 +9,7 @@ Accepted
 
 Amends [79. SDK modules](0079-sdk-modules.md)
 Amends [83. Streamed boundaries](0083-streamed-boundaries.md)
+Amended by [102. Stated contracts of node outputs](0102-stated-contracts-of-node-outputs.md)
 
 ## Context
 
@@ -20,7 +21,7 @@ Running a node over shuffles of one input finds dependence on order whatever its
 
 What the SDK's testing module provides for testing node types, what it checks, and who must pass it.
 
-- **The testing environment.** The SDK's testing module provides the environment in which node types are tested: datasets generated from a node type's input contracts with their edge cases, the checks it runs, and room for authors' own datasets and hints. A generated dataset draws each column from a small set of values for its type, shared by the columns of that type so that keys join, with about one value in eight null, from a seed. The generator takes hints for each column, such as formats, ranges and sets of values, and authors may add datasets of their own.
+- **The testing environment.** The SDK's testing module provides the environment in which node types are tested: datasets generated from the input contracts each test case states, a test being a use of the node type ([D102](0102-stated-contracts-of-node-outputs.md)), with their edge cases, the checks it runs, and room for authors' own datasets and hints. A generated dataset draws each column from a small set of values for its type, shared by the columns of that type so that keys join, with about one value in eight null, from a seed. The generator takes hints for each column, such as formats, ranges and sets of values, and authors may add datasets of their own.
 - **The order check.** The module runs a node type four times at one thread, over a dataset as generated, shuffled twice and reversed, at 12 and at 1,000 rows, compares the results as multisets, holding floats equal within a tolerance, and reports a difference as dependence on row order, naming the rows that differ. It runs node code, so it serves plans, eager code and command nodes alike, and it keeps no list of operators.
 - **Empty outputs.** The module reports, as a note, a node type that returns no rows on every generated dataset.
 - **Who passes.** The platform's node types pass the module's checks, or state why not, before they are published. For other authors the module is a test they run, never a condition of publication.

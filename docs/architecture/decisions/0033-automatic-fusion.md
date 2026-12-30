@@ -11,6 +11,7 @@ Amends [1. Node granularity](0001-node-granularity.md)
 Amended by [46. Control-flow constructs](0046-control-flow-constructs.md)
 Amended by [50. Development mode](0050-development-mode.md)
 Amended by [57. Node-type contract](0057-node-type-contract.md)
+Amended by [105. One kind of development run](0105-one-kind-of-development-run.md)
 
 ## Context
 
@@ -25,7 +26,7 @@ Fusion is fully automatic from the first slice. The planner separates **legality
 - **Policy.** Behind a replaceable interface. The first-slice policy fuses as far as legality allows, subject to guard rails: a unit's resource request may not exceed a configurable ceiling, and independent branches are not fused where doing so would give up their parallelism across machines. Later policies may use measured cost and change frequency from run history.
 - **Manual control.** Users can only split: pin a cache boundary, or mark a node to run as its own unit ([CORE 2.13]({workspace}/documentation#3)). A manual control to fuse would add nothing, since the policy already fuses wherever fusion is legal.
 - **Determinism.** The same IR under the same policy version always yields the same units, and every plan records the policy version, which plan pinning ([D28](0028-warehouse-connection-policy-and-plan-pinning.md)) and reproducible plans rely on. Because cache keys are chained through nodes ([D8](0008-cache-keying.md)), a change of policy does not invalidate cached outputs.
-- **Development runs.** A development run chooses its fusion mode, automatic or unfused, and how many intermediates to keep ([D50](0050-development-mode.md)).
+- **Development runs.** A development run fuses and keeps intermediates as a production run does ([D50](0050-development-mode.md), [D105](0105-one-kind-of-development-run.md)).
 
 ## Follow-ups
 
