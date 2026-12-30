@@ -9,6 +9,7 @@ Accepted
 
 Amended by [43. Scheduling and capacity](0043-scheduling-and-capacity.md)
 Amended by [48. Execution mechanics](0048-execution-mechanics.md)
+Amended by [103. Changing a dataset's contract](0103-changing-a-datasets-contract.md)
 
 ## Context
 
@@ -21,7 +22,7 @@ A backfill commits each logical interval as it completes, while downstream recon
 - **Scope.** These are data commits in the platform catalog ([D15](0015-atomic-publication.md)), not version-control commits of workflow definitions. Each data snapshot nevertheless records the definition version that produced it.
 - **Per interval.** By default each interval is committed when it finishes, so progress is visible, a failure affects only its own interval, and the backfill resumes from the first incomplete interval.
 - **Coalescing.** While a backfill runs, the reconciler holds downstream work and plans it once — when the backfill completes, or at batch boundaries for long backfills — over the union of changed partitions. Without this, a lateness window causes each downstream partition to be rebuilt several times.
-- **Restatement.** A backfill that recomputes existing partitions with changed logic may be declared atomic: every interval is staged and a single snapshot is committed at the end, so consumers never observe a mixture of old and new logic. Gap-filling backfills do not need this.
+- **Restatement.** A backfill that recomputes existing partitions with changed logic may be declared atomic: every interval is staged and a single snapshot is committed at the end, so consumers never observe a mixture of old and new logic. Gap-filling backfills do not need this. A change to a dataset's contract that is not made in place is made by such a restatement over every partition, which the producer's other production runs wait for by failing at run start ([D103](0103-changing-a-datasets-contract.md)).
 - **Restatement conflicts.** An atomic restatement's final commit re-stages the intervals whose partitions were committed after they were staged ([D48](0048-execution-mechanics.md)).
 - **History.** Commits made by one backfill carry its identifier, so version history presents the backfill as a single collapsible entry.
 - **Priority.** Backfills run below scheduled runs under fair scheduling ([CORE 3.6]({workspace}/documentation#3)), admitted only to idle capacity and preempted only where the pool enables it ([D43](0043-scheduling-and-capacity.md)); partition write leases keep a backfill and a scheduled run from colliding ([D48](0048-execution-mechanics.md)).

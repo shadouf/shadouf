@@ -141,11 +141,11 @@ A deprecation notice period, notification of consumers, and blocking of deletion
 
 ### S17 · Breaking schema changes
 
-**Status:** Partial · [D72]({workspace}/decisions/Platform#72), [D74]({workspace}/decisions/Platform#74)
+**Status:** Partial · [D72]({workspace}/decisions/Platform#72), [D74]({workspace}/decisions/Platform#74), [D103]({workspace}/decisions/Platform#103)
 
 Whether a breaking change rewrites history or publishes a parallel major version of the dataset while consumers migrate.
 
-- **Settled.** Changes to a contract are classified and reported, never enforced: whether a change is acceptable is its owner's judgment, and a declared contract holds or fails the runs that read data no longer matching it ([D72]({workspace}/decisions/Platform#72)). History is kept: artifacts are never overwritten ([D23]({workspace}/decisions/Platform#23)), and a projected table evolves in place through every change of contract, keeping its snapshots ([D74]({workspace}/decisions/Platform#74)).
+- **Settled.** Changes to a contract are classified and never refused: whether a change is acceptable is its owner's judgment. Additions of nullable parts, reorderings and loosenings are made in place, and every other change by restating the dataset, which rewrites its history ([D103]({workspace}/decisions/Platform#103)); a declared contract holds or fails the runs that read data no longer matching it ([D72]({workspace}/decisions/Platform#72), [D101]({workspace}/decisions/Platform#101)). Artifacts are never overwritten ([D23]({workspace}/decisions/Platform#23)), and a projected table keeps its snapshots through every change of contract ([D74]({workspace}/decisions/Platform#74)).
 - **To settle.** Whether an owner can publish a parallel major version of a dataset while its consumers migrate, and how long parallel versions are maintained.
 
 ### S18 · Overriding a failed quality gate
@@ -205,7 +205,7 @@ A declared region on a dataset, constraining where it is stored and where the un
 
 Nodes whose output columns depend on the data — a pivot or one-hot encoding over values not known in advance — break design-time schema propagation through the IR, on which validation, the canvas, contracts and column-level lineage all rely.
 
-- **Outcome.** Output contracts whose origin, stated, derived or observed, follows from the node's properties; nodes whose output contracts are observed may declare expected columns, otherwise downstream contracts are the last observed and pending only until a run observes them; declared contracts are checked as their mode states, and authoring never refuses. See [D41]({workspace}/decisions/Platform#41), [D72]({workspace}/decisions/Platform#72) and [D78]({workspace}/decisions/Platform#78).
+- **Outcome.** Output contracts are derived, for plan nodes, or stated per use, on the workflow's node or in the declaration of the dataset an output is bound to; a step whose columns depend on its data is written as a value output feeding a plan node's output-shaping parameter, whose output is derived in the run and is published only to a dataset that already declares its contract; authoring never refuses, reporting a missing contract as an error. See [D41]({workspace}/decisions/Platform#41), [D78]({workspace}/decisions/Platform#78), [D101]({workspace}/decisions/Platform#101) and [D102]({workspace}/decisions/Platform#102).
 
 ### S26 · Plugin identity and distribution
 

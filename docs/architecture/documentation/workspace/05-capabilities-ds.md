@@ -8,7 +8,7 @@ Exploratory and experimental work, delivered largely as a curated palette over e
 - **DS 1.2** — Infer a schema, enforce it, and coerce types with a record of what was coerced.
 - **DS 1.3** — Profile a dataset: distributions, cardinality, missingness, correlations, candidate keys.
 - **DS 1.4** — Work against a sample of a large dataset while designing, then run the same graph at full scale. `[shapes the core]`
-  - *Note:* Sample-then-scale is the primary interaction loop of the builder, and must be a platform affordance rather than hand-wired by the user. Sample runs may use an uncommitted draft, whose IR is recorded with the run ([D45]({workspace}/decisions/Platform#45)). Decided ([D50]({workspace}/decisions/Platform#50)): sample runs sample at the selection boundary by referential subsetting and write only run-scoped artifacts, and runs from the canvas may use warm session units; full-scale development runs commit to a sandbox.
+  - *Note:* Sample-then-scale is the primary interaction loop of the builder, and must be a platform affordance rather than hand-wired by the user. Development runs may use an uncommitted draft, whose IR is recorded with the run ([D45]({workspace}/decisions/Platform#45)). Decided ([D50]({workspace}/decisions/Platform#50), [D105]({workspace}/decisions/Platform#105)): a development run on a sample samples at the selection boundary by referential subsetting; development runs write run-scoped artifacts, those started from the canvas use warm session units where they fit, and those on full inputs may commit to a sandbox.
 
 ### 2 · Prepare
 
