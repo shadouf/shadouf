@@ -1,4 +1,4 @@
-// Data commit: staged outputs made current in one fenced transaction, then delivered to handlers (D15, D42, D48, D103).
+// Data commit: staged outputs made current in one fenced transaction, then delivered to handlers (D15, D42, D48, D103, D106).
 
 dynamic platform.controlPlane "dynamic-data-commit" "An attempt's staged outputs made current in one fenced transaction, and the events it produces delivered to their handlers." {
     platform.unitRuntime -> objectStorage "Stages outputs under the prefixes of their artifacts"
