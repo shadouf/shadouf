@@ -86,6 +86,7 @@
 | [D98]({workspace}/decisions/Platform#98) | Format-type documents whose item forms hold the roles of their files, without kinds |
 | [D101]({workspace}/decisions/Platform#101) | Every dataset's contract declared and proposed by probes and looks, one copy of each contract, plan outputs' derived contracts judged against declared ones when compiling or, for outputs shaped by run-time values, at derivation in the run, and conversion rules governed with the contract |
 | [D102]({workspace}/decisions/Platform#102) | Eager outputs' contracts stated per use, port types without contracts, unique keys in every contract the compiler reads, and definitions holding unplannable nodes failing every run at planning |
-| [D103]({workspace}/decisions/Platform#103) | Contract changes classified as in place or a restatement, the run-start and commit rules while a restatement is pending, staleness marks after a changed contract, and contracts in both cache keys |
+| [D103]({workspace}/decisions/Platform#103) | Contract changes classified as in place or a restatement, the run-start rule while a restatement is pending, staleness marks after a changed contract, and contracts in both cache keys |
 | [D104]({workspace}/decisions/Platform#104) | Partition paths holding key values only, and no field IDs kept or checked |
 | [D105]({workspace}/decisions/Platform#105) | One kind of development run, its scheduling class by origin, and production lookups never matching development outputs |
+| [D106]({workspace}/decisions/Platform#106) | Commits refused when their run was held to a contract declared by an earlier deployment than the current version's |

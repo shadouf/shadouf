@@ -29,3 +29,4 @@
 | [D103]({workspace}/decisions/Platform#103) | Each version's contract, which a changed declaration becomes with the dataset's next commit |
 | [D104]({workspace}/decisions/Platform#104) | No field IDs kept |
 | [D105]({workspace}/decisions/Platform#105) | Cache-index entries of development runs never matched by production lookups |
+| [D106]({workspace}/decisions/Platform#106) | Which deployment declared each version's contract, through the definition version its snapshot records |
